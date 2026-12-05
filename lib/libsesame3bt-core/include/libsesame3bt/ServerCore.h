@@ -3,6 +3,8 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
+#include <tuple>
 #include "BLEBackend.h"
 #include "Sesame.h"
 
@@ -34,27 +36,28 @@ class SesameServerCore {
 	SesameServerCore& operator=(const SesameServerCore&) = delete;
 	virtual ~SesameServerCore();
 
-	bool begin(libsesame3bt::Sesame::model_t model, const uint8_t (&uuid)[16]);
-	void update();
+	result_t begin(libsesame3bt::Sesame::model_t model, const uint8_t (&uuid)[16]);
+	std::tuple<std::optional<uint16_t>, core::result_t> update();
 
-	bool set_registered(const std::array<std::byte, Sesame::SECRET_SIZE>& secret);
-	bool on_subscribed(uint16_t session_id);
-	bool on_received(uint16_t session_id, const std::byte*, size_t);
+	void set_registered(const std::array<std::byte, Sesame::SECRET_SIZE>& secret);
+	result_t on_subscribed(uint16_t session_id);
+	result_t on_received(uint16_t session_id, const std::byte*, size_t);
 	void on_disconnected(uint16_t session_id);
 	bool is_registered() const;
 	bool has_session(uint16_t session_id) const;
 	size_t get_session_count() const;
-	bool send_notify(std::optional<uint16_t> session_id,
-	                 Sesame::op_code_t op_code,
-	                 Sesame::item_code_t item_code,
-	                 const std::byte* data,
-	                 size_t size);
+	result_t send_notify(std::optional<uint16_t> session_id,
+	                     Sesame::op_code_t op_code,
+	                     Sesame::item_code_t item_code,
+	                     const std::byte* data,
+	                     size_t size);
 
 	void set_on_registration_callback(registration_callback_t callback);
 	void set_on_command_callback(command_callback_t callback);
 	void set_on_login_callback(login_callback_t callback);
 	void set_mecha_setting(const Sesame::mecha_setting_5_t& setting);
 	void set_mecha_status(const Sesame::mecha_status_5_t& status);
+	void set_version_tag(std::string_view tag);
 	void set_auto_send_flags(auto_send::flags flags);
 
 	std::tuple<std::string, std::string> create_advertisement_data_os3() const;

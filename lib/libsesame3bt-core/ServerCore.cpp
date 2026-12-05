@@ -34,22 +34,22 @@ SesameServerCore::SesameServerCore(ServerBLEBackend& backend, int max_sessions)
 
 SesameServerCore::~SesameServerCore() {}
 
-bool
+result_t
 SesameServerCore::begin(libsesame3bt::Sesame::model_t model, const uint8_t (&uuid)[16]) {
 	return impl->begin(model, uuid);
 }
 
-void
+std::tuple<std::optional<uint16_t>, result_t>
 SesameServerCore::update() {
-	impl->update();
+	return impl->update();
 }
 
-bool
+result_t
 SesameServerCore::on_subscribed(uint16_t session_id) {
 	return impl->on_subscribed(session_id);
 }
 
-bool
+result_t
 SesameServerCore::on_received(uint16_t session_id, const std::byte* data, size_t size) {
 	return impl->on_received(session_id, data, size);
 }
@@ -93,6 +93,14 @@ SesameServerCore::set_mecha_status(const Sesame::mecha_status_5_t& status) {
 	impl->set_mecha_status(status);
 }
 
+/// @brief Set version tag returned to clients.
+/// @note An empty tag disables the version_tag response.
+/// @param tag SESAME-compatible version tag, e.g. "3.0-5-09ca44".
+void
+SesameServerCore::set_version_tag(std::string_view tag) {
+	impl->set_version_tag(tag);
+}
+
 /// @brief Set auto-send flags
 /// @note If the specified flags are set, the corresponding data are automatically sent to the client after login. Default is (mecha_status | mecha_setting).
 /// @param flags
@@ -116,12 +124,12 @@ SesameServerCore::is_registered() const {
 	return impl->is_registered();
 }
 
-bool
+void
 SesameServerCore::set_registered(const std::array<std::byte, Sesame::SECRET_SIZE>& secret) {
 	return impl->set_registered(secret);
 }
 
-bool
+result_t
 libsesame3bt::core::SesameServerCore::send_notify(std::optional<uint16_t> session_id,
                                                   Sesame::op_code_t op_code,
                                                   Sesame::item_code_t item_code,
