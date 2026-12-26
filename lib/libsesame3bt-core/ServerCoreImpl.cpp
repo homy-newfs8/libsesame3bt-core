@@ -426,7 +426,7 @@ SesameServerCoreImpl::update() {
 		}
 	}
 	update_cursor = 0;
-	return {{}, result_t::success};
+	return {std::optional<uint16_t>{}, result_t::success};
 }
 
 result_t
