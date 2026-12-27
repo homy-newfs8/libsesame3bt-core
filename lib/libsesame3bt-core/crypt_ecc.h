@@ -18,10 +18,8 @@ class Ecc {
 	bool generate_keypair();
 	bool load_key(const std::array<std::byte, 32>& privkey);
 	bool export_pk(std::array<std::byte, PK_SIZE>& binary);
-	bool ecdh(const api_wrapper<mbedtls_ecp_point>& remote_pk, api_wrapper<mbedtls_mpi>& shared_secret);
+	bool ecdh(const std::array<std::byte, Sesame::PK_SIZE>& remote_pk, std::array<std::byte, Ecc::SK_SIZE>& shared_secret);
 	bool derive_secret(const std::array<std::byte, PK_SIZE>& remote_pk, std::array<std::byte, Sesame::SECRET_SIZE>& shared_secret);
-	bool convert_sk_to_binary(const api_wrapper<mbedtls_mpi>& sk, std::array<std::byte, SK_SIZE>& binary);
-	bool convert_binary_to_pk(const std::array<std::byte, PK_SIZE>& binary, api_wrapper<mbedtls_ecp_point>& pk);
 
 	static bool initialized() { return static_initialized; }
 
@@ -31,6 +29,7 @@ class Ecc {
 	bool have_keypair = false;
 	api_wrapper<mbedtls_ecp_point> pk{mbedtls_ecp_point_init, mbedtls_ecp_point_free};
 	api_wrapper<mbedtls_mpi> sk{mbedtls_mpi_init, mbedtls_mpi_free};
+	bool convert_binary_to_pk(const std::array<std::byte, PK_SIZE>& binary, api_wrapper<mbedtls_ecp_point>& pk);
 };
 
 }  // namespace libsesame3bt::core

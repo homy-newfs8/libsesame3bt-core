@@ -44,8 +44,8 @@ class OS2Handler {
 	SesameBLETransport& transport;
 	CryptHandler& crypt;
 	Ecc ecc;
-	api_wrapper<mbedtls_ecp_point> sesame_pk{mbedtls_ecp_point_init, mbedtls_ecp_point_free};
-	std::array<std::byte, Sesame::SECRET_SIZE> sesame_secret{};
+	std::array<std::byte, Sesame::PK_SIZE> sesame_pk;
+	std::array<std::byte, Sesame::SECRET_SIZE> sesame_secret;
 	long long enc_count = 0;
 	long long dec_count = 0;
 

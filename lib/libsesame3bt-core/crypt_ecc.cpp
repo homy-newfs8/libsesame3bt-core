@@ -52,16 +52,8 @@ Ecc::export_pk(std::array<std::byte, PK_SIZE>& binary) {
 
 bool
 Ecc::derive_secret(const std::array<std::byte, PK_SIZE>& remote_pk_bin, std::array<std::byte, Sesame::SECRET_SIZE>& sesame_secret) {
-	api_wrapper<mbedtls_ecp_point> remote_pk{mbedtls_ecp_point_init, mbedtls_ecp_point_free};
-	if (!convert_binary_to_pk(remote_pk_bin, remote_pk)) {
-		return false;
-	}
-	api_wrapper<mbedtls_mpi> secret{mbedtls_mpi_init, mbedtls_mpi_free};
-	if (!ecdh(remote_pk, secret)) {
-		return false;
-	}
 	std::array<std::byte, SK_SIZE> secret_bin;
-	if (!convert_sk_to_binary(secret, secret_bin)) {
+	if (!ecdh(remote_pk_bin, secret_bin)) {
 		return false;
 	}
 	std::copy(std::cbegin(secret_bin), std::cbegin(secret_bin) + sizeof(sesame_secret), std::begin(sesame_secret));
@@ -70,18 +62,18 @@ Ecc::derive_secret(const std::array<std::byte, PK_SIZE>& remote_pk_bin, std::arr
 }
 
 bool
-Ecc::ecdh(const api_wrapper<mbedtls_ecp_point>& remote_pk, api_wrapper<mbedtls_mpi>& shared_secret) {
+Ecc::ecdh(const std::array<std::byte, Sesame::PK_SIZE>& remote_pk_bin, std::array<std::byte, Ecc::SK_SIZE>& sesame_secret) {
+	api_wrapper<mbedtls_ecp_point> remote_pk{mbedtls_ecp_point_init, mbedtls_ecp_point_free};
+	if (!convert_binary_to_pk(remote_pk_bin, remote_pk)) {
+		return false;
+	}
+	api_wrapper<mbedtls_mpi> shared_secret{mbedtls_mpi_init, mbedtls_mpi_free};
 	if (int mbrc = mbedtls_ecdh_compute_shared(&ec_grp, &shared_secret, &remote_pk, &sk, mbedtls_ctr_drbg_random, &Random::rng_ctx);
 	    mbrc != 0) {
 		DEBUG_PRINTF("%d: ecdh_compute_shared failed\n", mbrc);
 		return false;
 	}
-	return true;
-}
-
-bool
-Ecc::convert_sk_to_binary(const api_wrapper<mbedtls_mpi>& sk, std::array<std::byte, SK_SIZE>& binary) {
-	if (int mbrc = mbedtls_mpi_write_binary(&sk, to_ptr(binary), binary.size()); mbrc != 0) {
+	if (int mbrc = mbedtls_mpi_write_binary(&shared_secret, to_ptr(sesame_secret), sesame_secret.size()); mbrc != 0) {
 		DEBUG_PRINTF("%d: mpi_write_binary failed\n", mbrc);
 		return false;
 	}

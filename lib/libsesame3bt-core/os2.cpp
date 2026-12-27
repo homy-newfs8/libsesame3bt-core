@@ -40,9 +40,8 @@ OS2Handler::set_keys(std::string_view pk_str, std::string_view secret_str) {
 result_t
 OS2Handler::set_keys(const std::array<std::byte, Sesame::PK_SIZE>& public_key,
                      const std::array<std::byte, Sesame::SECRET_SIZE>& secret_key) {
-	if (!ecc.convert_binary_to_pk(public_key, sesame_pk)) {
-		return result_t::crypt_failure;
-	}
+	std::copy(std::cbegin(public_key), std::cend(public_key), std::begin(sesame_pk));
+
 	std::copy(std::cbegin(secret_key), std::cend(secret_key), std::begin(sesame_secret));
 	client->_is_key_set = true;
 
@@ -244,10 +243,7 @@ OS2Handler::create_key_pair(std::array<std::byte, Sesame::PK_SIZE>& bin_pk) {
 bool
 OS2Handler::ecdh(std::array<std::byte, Ecc::SK_SIZE>& out) {
 	api_wrapper<mbedtls_mpi> shared_secret(mbedtls_mpi_init, mbedtls_mpi_free);
-	if (!ecc.ecdh(sesame_pk, shared_secret)) {
-		return false;
-	}
-	if (!ecc.convert_sk_to_binary(shared_secret, out)) {
+	if (!ecc.ecdh(sesame_pk, out)) {
 		return false;
 	}
 	return true;
