@@ -17,7 +17,7 @@ class OS2Handler {
 	    : client(client), transport(transport), crypt(crypt) {}
 	OS2Handler(const OS2Handler&) = delete;
 	OS2Handler& operator=(const OS2Handler&) = delete;
-	result_t init() { return Ecc::initialized() ? result_t::success : result_t::crypt_failure; }
+	result_t init() { return crypt.is_initialized() && ecc.is_initialized() ? result_t::success : result_t::crypt_failure; }
 	result_t set_keys(std::string_view pk_str, std::string_view secret_str);
 	result_t set_keys(const std::array<std::byte, Sesame::PK_SIZE>& public_key,
 	                  const std::array<std::byte, Sesame::SECRET_SIZE>& secret_key);

@@ -1,6 +1,10 @@
-#include "crypt.h"
+#include "crypt_select.h"
+
+#if !USE_PSA_CRYPT
+
 #include <mbedtls/cmac.h>
 #include <cstddef>
+#include "crypt.h"
 #include "debug.h"
 #include "libsesame3bt/util.h"
 
@@ -9,6 +13,8 @@ namespace libsesame3bt::core {
 using util::to_byte;
 using util::to_cptr;
 using util::to_ptr;
+
+bool CryptHandler::static_initialized = [] { return true; }();
 
 result_t
 CryptHandler::decrypt(const std::byte* in, size_t in_len, std::byte* out, size_t out_size) {
@@ -115,3 +121,5 @@ CmacAes128::finish(std::byte (&cmac)[16]) {
 }
 
 }  // namespace libsesame3bt::core
+
+#endif  // !USE_PSA_CRYPT

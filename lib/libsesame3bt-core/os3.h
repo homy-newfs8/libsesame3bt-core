@@ -16,7 +16,7 @@ class OS3Handler {
 	    : client(client), transport(transport), crypt(crypt) {}
 	OS3Handler(const OS3Handler&) = delete;
 	OS3Handler& operator=(const OS3Handler&) = delete;
-	result_t init() { return result_t::success; }
+	result_t init() { return crypt.is_initialized() ? result_t::success : result_t::crypt_failure; }
 	result_t set_keys(std::string_view pk_str, std::string_view secret_str);
 	result_t set_keys(const std::array<std::byte, Sesame::PK_SIZE>& public_key,
 	                  const std::array<std::byte, Sesame::SECRET_SIZE>& secret_key);

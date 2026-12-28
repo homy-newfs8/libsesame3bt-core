@@ -1,4 +1,6 @@
 #include "crypt_ecc.h"
+
+#if !USE_PSA_CRYPT
 #include <mbedtls/ecdh.h>
 #include "Sesame.h"
 #include "crypt_random.h"
@@ -97,22 +99,6 @@ Ecc::convert_binary_to_pk(const std::array<std::byte, PK_SIZE>& binary, api_wrap
 	return true;
 }
 
-bool
-Ecc::load_key(const std::array<std::byte, 32>& privkey) {
-	if (int mbrc = mbedtls_mpi_read_binary(&sk, to_cptr(privkey), privkey.size()); mbrc != 0) {
-		DEBUG_PRINTLN("%d: Failed to mpi read bibary", mbrc);
-		return false;
-	}
-	if (int mbrc = mbedtls_ecp_check_privkey(&ec_grp, &sk); mbrc != 0) {
-		DEBUG_PRINTLN("%d: Invalid secret key", mbrc);
-		return false;
-	}
-	if (int mbrc = mbedtls_ecp_mul(&ec_grp, &pk, &sk, &ec_grp->G, mbedtls_ctr_drbg_random, &Random::rng_ctx); mbrc != 0) {
-		DEBUG_PRINTLN("%d: Failed to derive public key", mbrc);
-		return false;
-	}
-	have_keypair = true;
-	return true;
-}
-
 }  // namespace libsesame3bt::core
+
+#endif  // !USE_PSA_CRYPT

@@ -87,7 +87,6 @@ OS2Handler::handle_publish_initial(const std::byte* in, size_t in_len) {
 	std::copy(tag_response.cbegin(), tag_response.cbegin() + AUTH_TAG_TRUNCATED_SIZE,
 	          std::copy(local_tok.cbegin(), local_tok.cend(),
 	                    std::copy(bpk.begin(), bpk.end(), std::copy(sesame_ki.cbegin(), sesame_ki.cend(), resp.begin()))));
-
 	if (auto rc = send_command(Sesame::op_code_t::sync, Sesame::item_code_t::login, resp.data(), resp.size(), false);
 	    rc != result_t::success) {
 		return rc;
@@ -242,7 +241,6 @@ OS2Handler::create_key_pair(std::array<std::byte, Sesame::PK_SIZE>& bin_pk) {
 
 bool
 OS2Handler::ecdh(std::array<std::byte, Ecc::SK_SIZE>& out) {
-	api_wrapper<mbedtls_mpi> shared_secret(mbedtls_mpi_init, mbedtls_mpi_free);
 	if (!ecc.ecdh(sesame_pk, out)) {
 		return false;
 	}
