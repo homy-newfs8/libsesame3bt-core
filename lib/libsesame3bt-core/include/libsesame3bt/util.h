@@ -1,7 +1,6 @@
 #pragma once
 #include <array>
 #include <cstddef>
-#include <iterator>
 #include <string>
 #include <string_view>
 
@@ -55,38 +54,109 @@ hex2bin(std::string_view str, std::array<std::byte, N>& out) {
 }
 
 std::string bin2hex(const std::byte* data, size_t data_size, bool upper = false);
+#if __cpp_lib_byte >= 202011L
+template <size_t N, typename T>
+  requires(!std::is_same_v<std::remove_cvref_t<T>, bool>)
+bin2hex(const std::byte*, size_t, T) = delete;
+#else
+std::string bin2hex(const uint8_t*, size_t, size_t) = delete;
+std::string bin2hex(const uint8_t*, size_t, int) = delete;
+#endif
+
 inline std::string
 bin2hex(const uint8_t* data, size_t data_size, bool upper = false) {
 	return bin2hex(reinterpret_cast<const std::byte*>(data), data_size, upper);
 }
+
 template <size_t N>
 inline std::string
 bin2hex(const std::array<std::byte, N> data, bool upper = false) {
 	return bin2hex(data.data(), data.size(), upper);
 }
+#if __cpp_lib_byte >= 202011L
+template <size_t N, typename T>
+  requires(!std::is_same_v<std::remove_cvref_t<T>, bool>)
+bin2hex(const std::array<std::byte, N>, T) = delete;
+#else
+template <size_t N>
+std::string bin2hex(const std::array<std::byte, N>, size_t) = delete;
+template <size_t N>
+std::string bin2hex(const std::array<std::byte, N>, int) = delete;
+#endif
+
 template <size_t N>
 inline std::string
 bin2hex(const std::byte (&array)[N], bool upper = false) {
 	return bin2hex(array, N, upper);
 }
+#if __cpp_lib_byte >= 202011L
+template <size_t N, typename T>
+  requires(!std::is_same_v<std::remove_cvref_t<T>, bool>)
+bin2hex(const std::byte (&)[N], T) = delete;
+#else
+template <size_t N>
+std::string bin2hex(const std::byte (&)[N], size_t) = delete;
+template <size_t N>
+std::string bin2hex(const std::byte (&)[N], int) = delete;
+#endif
+
 template <size_t N>
 inline std::string
 bin2hex(const uint8_t (&array)[N], bool upper = false) {
 	return bin2hex(array, N, upper);
 }
+#if __cpp_lib_byte >= 202011L
+template <size_t N, typename T>
+  requires(!std::is_same_v<std::remove_cvref_t<T>, bool>)
+bin2hex(const uint8_t (&)[N], T) = delete;
+#else
+template <size_t N>
+std::string bin2hex(const uint8_t (&)[N], size_t) = delete;
+template <size_t N>
+std::string bin2hex(const uint8_t (&)[N], int) = delete;
+#endif
+
 template <size_t N>
 inline std::string
 bin2hex(const std::array<uint8_t, N> data, bool upper = false) {
 	return bin2hex(data.data(), data.size(), upper);
 }
+#if __cpp_lib_byte >= 202011L
+template <size_t N, typename T>
+  requires(!std::is_same_v<std::remove_cvref_t<T>, bool>)
+bin2hex(const std::array<uint8_t, N>, T) = delete;
+#else
+template <size_t N>
+std::string bin2hex(const std::array<uint8_t, N>, size_t) = delete;
+template <size_t N>
+std::string bin2hex(const std::array<uint8_t, N>, int) = delete;
+#endif
+
 inline std::string
 bin2hex(const char* data, size_t len, bool upper = false) {
 	return bin2hex(reinterpret_cast<const std::byte*>(data), len, upper);
 }
+#if __cpp_lib_byte >= 202011L
+template <typename T>
+  requires(!std::is_same_v<std::remove_cvref_t<T>, bool>)
+bin2hex(const char*, size_t, T) = delete;
+#else
+std::string bin2hex(const char*, size_t, size_t) = delete;
+std::string bin2hex(const char*, size_t, int) = delete;
+#endif
+
 inline std::string
 bin2hex(const std::string_view data, bool upper = false) {
 	return bin2hex(reinterpret_cast<const std::byte*>(data.data()), data.size(), upper);
 }
+#if __cpp_lib_byte >= 202011L
+template <typename T>
+  requires(!std::is_same_v<std::remove_cvref_t<T>, bool>)
+bin2hex(const std::string_view, T) = delete;
+#else
+std::string bin2hex(const std::string_view, size_t) = delete;
+std::string bin2hex(const std::string_view, int) = delete;
+#endif
 
 template <size_t N>
 static inline uint8_t*

@@ -85,7 +85,7 @@ setup() {
 		return;
 	}
 	Serial.printf("session key=");
-	Serial.println(util::bin2hex(session_key.data(), session_key.size()).c_str());
+	Serial.println(util::bin2hex(session_key).c_str());
 	std::array<std::byte, 128> buffer;
 	bool prompt = true;
 	while (true) {
