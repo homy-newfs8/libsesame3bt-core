@@ -31,8 +31,9 @@ CryptHandler::decrypt(const std::byte* in, size_t in_len, std::byte* out, size_t
 	}
 	const auto& iv = as_peripheral ? c2p_iv : p2c_iv;
 	size_t out_len;
-	if (auto rc = psa_aead_decrypt(de_key_id, PSA_ALG_CCM, to_cptr(iv), sizeof(iv), to_cptr(auth_add_data), sizeof(auth_add_data),
-	                               to_cptr(in), in_len, to_ptr(out), out_size, &out_len);
+	if (auto rc =
+	        psa_aead_decrypt(de_key_id, PSA_ALG_AEAD_WITH_SHORTENED_TAG(PSA_ALG_CCM, CMAC_TAG_SIZE), to_cptr(iv), std::size(iv),
+	                         to_cptr(auth_add_data), std::size(auth_add_data), to_cptr(in), in_len, to_ptr(out), out_size, &out_len);
 	    rc != PSA_SUCCESS) {
 		DEBUG_PRINTF("%" PRId32 ": auth_decrypt failed\n", rc);
 		return result_t::crypt_failure;
@@ -51,8 +52,9 @@ CryptHandler::encrypt(const std::byte* in, size_t in_len, std::byte* out, size_t
 	}
 	const auto& iv = as_peripheral ? p2c_iv : c2p_iv;
 	size_t out_len;
-	if (auto rc = psa_aead_encrypt(en_key_id, PSA_ALG_CCM, to_cptr(iv), iv.size(), to_cptr(auth_add_data), auth_add_data.size(),
-	                               to_cptr(in), in_len, to_ptr(out), out_size, &out_len);
+	if (auto rc =
+	        psa_aead_encrypt(en_key_id, PSA_ALG_AEAD_WITH_SHORTENED_TAG(PSA_ALG_CCM, CMAC_TAG_SIZE), to_cptr(iv), std::size(iv),
+	                         to_cptr(auth_add_data), std::size(auth_add_data), to_cptr(in), in_len, to_ptr(out), out_size, &out_len);
 	    rc != PSA_SUCCESS) {
 		DEBUG_PRINTF("%" PRId32 ": auth_encrypt failed\n", rc);
 		return result_t::crypt_failure;
@@ -68,7 +70,7 @@ CryptHandler::set_session_key(const std::byte* key,
                               const std::byte (&remote_nonce)[Sesame::TOKEN_SIZE]) {
 	psa_key_attributes_t attr = PSA_KEY_ATTRIBUTES_INIT;
 	psa_set_key_usage_flags(&attr, PSA_KEY_USAGE_ENCRYPT);
-	psa_set_key_algorithm(&attr, PSA_ALG_CCM);
+	psa_set_key_algorithm(&attr, PSA_ALG_AEAD_WITH_SHORTENED_TAG(PSA_ALG_CCM, CMAC_TAG_SIZE));
 	psa_set_key_type(&attr, PSA_KEY_TYPE_AES);
 	psa_set_key_bits(&attr, key_size * 8);
 
@@ -80,7 +82,7 @@ CryptHandler::set_session_key(const std::byte* key,
 	}
 	attr = PSA_KEY_ATTRIBUTES_INIT;
 	psa_set_key_usage_flags(&attr, PSA_KEY_USAGE_DECRYPT);
-	psa_set_key_algorithm(&attr, PSA_ALG_CCM);
+	psa_set_key_algorithm(&attr, PSA_ALG_AEAD_WITH_SHORTENED_TAG(PSA_ALG_CCM, CMAC_TAG_SIZE));
 	psa_set_key_type(&attr, PSA_KEY_TYPE_AES);
 	psa_set_key_bits(&attr, key_size * 8);
 

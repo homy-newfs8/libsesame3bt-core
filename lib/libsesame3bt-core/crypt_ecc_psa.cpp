@@ -28,10 +28,7 @@ Ecc::generate_keypair() {
 	psa_set_key_usage_flags(&attr, PSA_KEY_USAGE_DERIVE);
 	psa_set_key_algorithm(&attr, PSA_ALG_ECDH);
 
-	std::array<std::byte, SK_SIZE> sk_bin;
-	util::hex2bin("37867522cb0f71551540e2c495872600a05514dff13a46ee78e835711ec2525a", sk_bin);
-	auto rc = psa_import_key(&attr, to_cptr(sk_bin), sk_bin.size(), &sk_id);
-	// auto rc = psa_generate_key(&attr, &sk_id);
+	auto rc = psa_generate_key(&attr, &sk_id);
 	psa_reset_key_attributes(&attr);
 	if (rc != PSA_SUCCESS) {
 		return false;
