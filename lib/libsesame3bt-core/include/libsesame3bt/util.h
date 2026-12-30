@@ -70,18 +70,18 @@ bin2hex(const uint8_t* data, size_t data_size, bool upper = false) {
 
 template <size_t N>
 inline std::string
-bin2hex(const std::array<std::byte, N> data, bool upper = false) {
+bin2hex(const std::array<std::byte, N>& data, bool upper = false) {
 	return bin2hex(data.data(), data.size(), upper);
 }
 #if __cpp_lib_byte >= 202011L
 template <size_t N, typename T>
   requires(!std::is_same_v<std::remove_cvref_t<T>, bool>)
-bin2hex(const std::array<std::byte, N>, T) = delete;
+bin2hex(const std::array<std::byte, N>&, T) = delete;
 #else
 template <size_t N>
-std::string bin2hex(const std::array<std::byte, N>, size_t) = delete;
+std::string bin2hex(const std::array<std::byte, N>&, size_t) = delete;
 template <size_t N>
-std::string bin2hex(const std::array<std::byte, N>, int) = delete;
+std::string bin2hex(const std::array<std::byte, N>&, int) = delete;
 #endif
 
 template <size_t N>
@@ -118,18 +118,18 @@ std::string bin2hex(const uint8_t (&)[N], int) = delete;
 
 template <size_t N>
 inline std::string
-bin2hex(const std::array<uint8_t, N> data, bool upper = false) {
+bin2hex(const std::array<uint8_t, N>& data, bool upper = false) {
 	return bin2hex(data.data(), data.size(), upper);
 }
 #if __cpp_lib_byte >= 202011L
 template <size_t N, typename T>
   requires(!std::is_same_v<std::remove_cvref_t<T>, bool>)
-bin2hex(const std::array<uint8_t, N>, T) = delete;
+bin2hex(const std::array<uint8_t, N>&, T) = delete;
 #else
 template <size_t N>
-std::string bin2hex(const std::array<uint8_t, N>, size_t) = delete;
+std::string bin2hex(const std::array<uint8_t, N>&, size_t) = delete;
 template <size_t N>
-std::string bin2hex(const std::array<uint8_t, N>, int) = delete;
+std::string bin2hex(const std::array<uint8_t, N>&, int) = delete;
 #endif
 
 inline std::string

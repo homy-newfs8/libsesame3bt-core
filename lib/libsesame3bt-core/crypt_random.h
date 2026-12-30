@@ -25,7 +25,7 @@ class Random {
 		return get_random(out, N);
 	};
 	template <size_t N>
-	static bool get_random(std::array<std::byte, N> out) {
+	static bool get_random(std::array<std::byte, N>& out) {
 		return get_random(out.data(), out.size());
 	}
 

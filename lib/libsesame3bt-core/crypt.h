@@ -30,7 +30,7 @@ class CmacAes128 {
 		return update(data, N);
 	}
 	template <size_t N>
-	bool update(const std::array<std::byte, N> data) {
+	bool update(const std::array<std::byte, N>& data) {
 		return update(data.data(), N);
 	}
 	bool finish(std::byte (&cmac)[16]);
