@@ -23,6 +23,23 @@
 #define SESAME_MODEL Sesame::model_t::sesame_3
 #endif
 
+#ifdef LOCAL_UNITY_COUNFIG_INCLUDED
+void
+unityOutputStart(unsigned long baudrate) {
+	Serial.begin(baudrate);
+}
+void
+unityOutputChar(unsigned int c) {
+	Serial.write(c);
+}
+void
+unityOutputFlush(void) {
+	Serial.flush();
+}
+void
+unityOutputComplete(void) {}
+#endif
+
 #define TEST_UTILITY 1
 #define TEST_BLE 0
 
@@ -55,17 +72,17 @@ std::byte large_buffer[std::size(large_data) + CryptHandler::CMAC_TAG_SIZE];
 
 extern "C" void
 setUp() {
-	for (uint8_t i = 0; auto& p : key) {
-		p = std::byte{i++};
+	for (uint8_t i = 0; i < std::size(key); i++) {
+		key[i] = std::byte{i};
 	}
-	for (uint8_t i = 0; auto& p : nonce) {
-		p = std::byte{i++};
+	for (uint8_t i = 0; i < std::size(nonce); i++) {
+		nonce[i] = std::byte{i};
 	}
-	for (uint8_t i = 0; auto& p : data) {
-		p = std::byte{i++};
+	for (uint8_t i = 0; i < std::size(data); i++) {
+		data[i] = std::byte{i};
 	}
-	for (uint8_t i = 0; auto& p : large_data) {
-		p = std::byte{i++};
+	for (size_t i = 0; i < std::size(large_data); i++) {
+		large_data[i] = std::byte{static_cast<uint8_t>(i % 256)};
 	}
 	backend.buffer.clear();
 	periph_crypt.reset_session_key();
@@ -187,7 +204,7 @@ test_invalid_packet() {
 void
 setup() {
 	Serial.begin(115200);
-	delay(3000);
+	delay(5000);
 	UNITY_BEGIN();
 	RUN_TEST(test_transport_normal);
 	RUN_TEST(test_invalid_state);
@@ -196,6 +213,4 @@ setup() {
 }
 
 void
-loop() {
-	delay(100);
-}
+loop() {}
