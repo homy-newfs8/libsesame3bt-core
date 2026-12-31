@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-set(SESAME3BT_CORE_DIR "${CMAKE_CURRENT_LIST_DIR}/../../lib/libsesame3bt-core")
+set(SESAME3BT_CORE_DIR "${CMAKE_CURRENT_LIST_DIR}/src")
 set(SESAME3BT_CORE_FILES
     ClientCore.cpp
     ClientCoreImpl.cpp
