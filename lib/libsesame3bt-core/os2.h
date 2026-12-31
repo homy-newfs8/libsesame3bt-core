@@ -1,6 +1,5 @@
 #pragma once
 #include <array>
-#include <cstdint>
 #include <string_view>
 #include "Sesame.h"
 #include "crypt.h"
@@ -17,7 +16,7 @@ class OS2Handler {
 	    : client(client), transport(transport), crypt(crypt) {}
 	OS2Handler(const OS2Handler&) = delete;
 	OS2Handler& operator=(const OS2Handler&) = delete;
-	result_t init() { return Ecc::initialized() ? result_t::success : result_t::crypt_failure; }
+	result_t init() { return crypt.is_initialized() && ecc.is_initialized() ? result_t::success : result_t::crypt_failure; }
 	result_t set_keys(std::string_view pk_str, std::string_view secret_str);
 	result_t set_keys(const std::array<std::byte, Sesame::PK_SIZE>& public_key,
 	                  const std::array<std::byte, Sesame::SECRET_SIZE>& secret_key);
@@ -35,17 +34,17 @@ class OS2Handler {
 		return handle_publish_mecha_status(in + 2, in_len - 2);
 	};
 	result_t handle_history(const std::byte* in, size_t in_len);
-	size_t get_max_history_tag_size() const { return MAX_HISTORY_TAG_SIZE; }
-	size_t get_cmd_tag_size(size_t tag_len) const { return MAX_HISTORY_TAG_SIZE + 1; }
-	static constexpr size_t MAX_HISTORY_TAG_SIZE = 21;
+	uint8_t get_max_history_tag_size() const { return MAX_HISTORY_TAG_SIZE; }
+	uint8_t get_cmd_tag_size(uint8_t tag_len) const { return MAX_HISTORY_TAG_SIZE + 1; }
+	static constexpr uint8_t MAX_HISTORY_TAG_SIZE = 21;
 
  private:
 	SesameClientCoreImpl* client;
 	SesameBLETransport& transport;
 	CryptHandler& crypt;
 	Ecc ecc;
-	api_wrapper<mbedtls_ecp_point> sesame_pk{mbedtls_ecp_point_init, mbedtls_ecp_point_free};
-	std::array<std::byte, Sesame::SECRET_SIZE> sesame_secret{};
+	std::array<std::byte, Sesame::PK_SIZE> sesame_pk;
+	std::array<std::byte, Sesame::SECRET_SIZE> sesame_secret;
 	long long enc_count = 0;
 	long long dec_count = 0;
 

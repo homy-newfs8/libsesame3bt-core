@@ -84,7 +84,7 @@ SesameServerCoreImpl::on_received(uint16_t session_id, const std::byte* data, si
 		DEBUG_PRINTLN("Session %u not found", session_id);
 		return result_t::invalid_state;
 	}
-	DEBUG_PRINTLN("received %u", size);
+	DEBUG_PRINTLN("received %zu bytes", size);
 	auto drc = session->transport.decode(data, size, session->crypt);
 	if (!drc.has_value()) {
 		return result_t::success;
@@ -161,7 +161,7 @@ SesameServerCoreImpl::on_disconnected(uint16_t session_id) {
 result_t
 SesameServerCoreImpl::handle_registration(ServerSession& session, const std::byte* payload, size_t size) {
 	if (size != sizeof(Sesame::os3_cmd_registration_t)) {
-		DEBUG_PRINTLN("%u: registration packet length mismatch, ignored", size);
+		DEBUG_PRINTLN("%zu: registration packet length mismatch, ignored", size);
 		return result_t::invalid_packet;
 	}
 	if (is_registered()) {
@@ -411,7 +411,7 @@ SesameServerCoreImpl::update() {
 		auto& [id, session] = vsessions[i];
 		if (id.has_value()) {
 			auto result = update_one(*session);
-			update_cursor = (update_cursor + 1) % std::size(vsessions);
+			update_cursor = static_cast<uint16_t>((update_cursor + 1) % std::size(vsessions));
 			return {*id, result};
 		}
 	}
@@ -420,13 +420,13 @@ SesameServerCoreImpl::update() {
 			auto& [id, session] = vsessions[i];
 			if (id.has_value()) {
 				auto result = update_one(*session);
-				update_cursor = (update_cursor + 1) % std::size(vsessions);
+				update_cursor = static_cast<uint16_t>((update_cursor + 1) % std::size(vsessions));
 				return {*id, result};
 			}
 		}
 	}
 	update_cursor = 0;
-	return {{}, result_t::success};
+	return {std::optional<uint16_t>{}, result_t::success};
 }
 
 result_t

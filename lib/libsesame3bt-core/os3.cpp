@@ -59,7 +59,7 @@ OS3Handler::send_command(Sesame::op_code_t op_code,
 result_t
 OS3Handler::handle_publish_initial(const std::byte* in, size_t in_len) {
 	if (in_len < sizeof(Sesame::publish_initial_t)) {
-		DEBUG_PRINTLN("%u: short response initial data", in_len);
+		DEBUG_PRINTLN("%zu: short response initial data", in_len);
 		return result_t::invalid_packet;
 	}
 	const auto* msg = reinterpret_cast<const Sesame::publish_initial_t*>(in);
@@ -106,7 +106,7 @@ OS3Handler::handle_response_login(const std::byte* in, size_t in_len) {
 result_t
 OS3Handler::handle_publish_mecha_setting(const std::byte* in, size_t in_len) {
 	if (in_len < sizeof(Sesame::publish_mecha_setting_5_t)) {
-		DEBUG_PRINTLN("%u: Unexpected size of mecha setting, ignored", in_len);
+		DEBUG_PRINTLN("%zu: Unexpected size of mecha setting, ignored", in_len);
 		return result_t::invalid_packet;
 	}
 	auto msg = reinterpret_cast<const Sesame::publish_mecha_setting_5_t*>(in);
@@ -129,7 +129,7 @@ OS3Handler::handle_publish_mecha_status(const std::byte* in, size_t in_len) {
 		client->sesame_status = {*msg, client->model};
 	} else {
 		if (in_len < sizeof(Sesame::publish_mecha_status_5_t)) {
-			DEBUG_PRINTF("%u: Unexpected size of mecha status, ignored", in_len);
+			DEBUG_PRINTF("%zu: Unexpected size of mecha status, ignored", in_len);
 			return result_t::invalid_packet;
 		}
 		const auto* msg = reinterpret_cast<const Sesame::publish_mecha_status_5_t*>(in);
@@ -144,7 +144,7 @@ result_t
 OS3Handler::handle_history(const std::byte* in, size_t in_len) {
 	History history{};
 	if (in_len < 1) {
-		DEBUG_PRINTLN("%u: Unexpected size of history response, ignored", in_len);
+		DEBUG_PRINTLN("%zu: Unexpected size of history response, ignored", in_len);
 		return result_t::invalid_packet;
 	}
 	history.result = static_cast<Sesame::result_code_t>(in[0]);
@@ -174,12 +174,12 @@ OS3Handler::handle_history(const std::byte* in, size_t in_len) {
 		tag_len = std::min<uint8_t>(tag_len, get_max_history_tag_size());
 		if (tag_len > 0) {
 			auto tag_str = util::cleanup_tail_utf8({tag_data + 1, tag_len});
-			history.tag_len = tag_str.length();
+			history.tag_len = static_cast<uint8_t>(tag_str.length());
 			*std::copy(std::begin(tag_str), std::end(tag_str), history.tag) = 0;
 		} else if (in_len >= sizeof(Sesame::response_history_5_t) + 18) {
 			history.history_tag_type = static_cast<history_tag_type_t>(tag_data[1]);
-			auto str = util::bin2hex(tag_data + 2, 16);
-			history.tag_len = str.length();
+			auto str = util::bin2hex(tag_data + 2, size_t{16});
+			history.tag_len = static_cast<uint8_t>(str.length());
 			std::copy(str.cbegin(), str.cend(), history.tag);
 			if (in_len >= sizeof(Sesame::response_history_5_t) + 20) {
 				uint16_t voltage_raw = static_cast<uint8_t>(tag_data[19]) << 8 | static_cast<uint8_t>(tag_data[18]);

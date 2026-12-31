@@ -7,14 +7,17 @@
 	do {                          \
 		Serial.printf(__VA_ARGS__); \
 		Serial.println();           \
+		Serial.flush();             \
 	} while (false)
 #define DEBUG_PRINT(...)        \
 	do {                          \
 		Serial.printf(__VA_ARGS__); \
+		Serial.flush();             \
 	} while (false)
 #define DEBUG_PRINTF(...)       \
 	do {                          \
 		Serial.printf(__VA_ARGS__); \
+		Serial.flush();             \
 	} while (false)
 #else
 #include <stdio.h>
@@ -22,14 +25,17 @@
 	do {                     \
 		printf(__VA_ARGS__);   \
 		putchar('\n');         \
+		fflush(stdout);        \
 	} while (false)
 #define DEBUG_PRINT(...) \
 	do {                   \
 		printf(__VA_ARGS__); \
+		fflush(stdout);      \
 	} while (false)
 #define DEBUG_PRINTF(...) \
 	do {                    \
 		printf(__VA_ARGS__);  \
+		fflush(stdout);       \
 	} while (false)
 #endif
 #else

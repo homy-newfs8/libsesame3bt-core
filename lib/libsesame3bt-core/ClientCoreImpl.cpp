@@ -181,12 +181,12 @@ SesameClientCoreImpl::send_cmd_with_tag(Sesame::item_code_t code, std::string_vi
 		tagchars[0] = 0;
 	} else {
 		auto truncated = util::truncate_utf8(tag, handler->get_max_history_tag_size());
-		tagchars[0] = std::size(truncated);
+		tagchars[0] = static_cast<char>(std::size(truncated));
 		std::copy(std::cbegin(truncated), std::cend(truncated), &tagchars[1]);
 	}
 	auto tagbytes = reinterpret_cast<std::byte*>(tagchars.data());
 	return handler->send_command(Sesame::op_code_t::async, code, tagbytes,
-	                             handler->get_cmd_tag_size(std::to_integer<size_t>(tagbytes[0])), true);
+	                             handler->get_cmd_tag_size(std::to_integer<uint8_t>(tagbytes[0])), true);
 }
 
 result_t

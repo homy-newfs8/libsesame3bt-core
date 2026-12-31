@@ -16,7 +16,7 @@ class OS3Handler {
 	    : client(client), transport(transport), crypt(crypt) {}
 	OS3Handler(const OS3Handler&) = delete;
 	OS3Handler& operator=(const OS3Handler&) = delete;
-	result_t init() { return result_t::success; }
+	result_t init() { return crypt.is_initialized() ? result_t::success : result_t::crypt_failure; }
 	result_t set_keys(std::string_view pk_str, std::string_view secret_str);
 	result_t set_keys(const std::array<std::byte, Sesame::PK_SIZE>& public_key,
 	                  const std::array<std::byte, Sesame::SECRET_SIZE>& secret_key);
@@ -34,9 +34,9 @@ class OS3Handler {
 		return handle_publish_mecha_status(in + 1, in_len - 1);
 	};
 	result_t handle_history(const std::byte* in, size_t in_len);
-	size_t get_max_history_tag_size() const { return MAX_HISTORY_TAG_SIZE; }
-	size_t get_cmd_tag_size(size_t tag_len) const { return tag_len + 1; }
-	static constexpr size_t MAX_HISTORY_TAG_SIZE = 29;
+	uint8_t get_max_history_tag_size() const { return MAX_HISTORY_TAG_SIZE; }
+	uint8_t get_cmd_tag_size(uint8_t tag_len) const { return tag_len + 1; }
+	static constexpr uint8_t MAX_HISTORY_TAG_SIZE = 29;
 
  private:
 	SesameClientCoreImpl* client;

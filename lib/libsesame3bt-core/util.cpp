@@ -81,13 +81,13 @@ cleanup_tail_utf8(std::string_view str) {
 int8_t
 nibble(char c) {
 	if (c >= '0' && c <= '9') {
-		return c - '0';
+		return static_cast<int8_t>(c - '0');
 	}
 	if (c >= 'A' && c <= 'F') {
-		return c - 'A' + 10;
+		return static_cast<int8_t>(c - 'A' + 10);
 	}
 	if (c >= 'a' && c <= 'f') {
-		return c - 'a' + 10;
+		return static_cast<int8_t>(c - 'a' + 10);
 	}
 	return -1;
 }
@@ -95,10 +95,10 @@ nibble(char c) {
 char
 hexchar(int b, bool upper) {
 	if (b >= 0 && b <= 9) {
-		return '0' + b;
+		return static_cast<char>('0' + b);
 	}
 	if (b >= 10 && b <= 15) {
-		return (upper ? 'A' : 'a') + (b - 10);
+		return static_cast<char>((upper ? 'A' : 'a') + (b - 10));
 	}
 	return 0;
 }

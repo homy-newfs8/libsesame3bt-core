@@ -1,5 +1,13 @@
 # Changelog
 
+## [v0.60.0] 2026-12-31
+- libsesame3bt-core is now available as a component for both PlatformIO (pioarduino) and ESP-IDF.
+- Support Mbed-TLS 4.x (PSA Crypt API)
+- Stability improvements.
+- Breaking change
+	- The compiler flag `USE_FRAMEWORK_MBEDTLS_CMAC` has been removed. It is no longer necessary to specify this flag in environments where MBEDTLS CMAC is already included.
+	- If you are using an environment where MBEDTLS is available but CMAC is not included, please specify the compiler option `-DUSE_BUNDLED_MBEDTLS_CMAC`.
+
 ## [v0.50.0] 2026-08-23
 - Major change
 	- Many functions now return `result_t` instead of `bool`.

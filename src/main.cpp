@@ -38,6 +38,8 @@ read_line() {
 
 bool as_peripheral;
 
+std::array<std::byte, 128> buffer;
+
 /*
  * コンパイルの確認 および SESAME OS3 用メッセージ復号ツール
  *
@@ -85,8 +87,7 @@ setup() {
 		return;
 	}
 	Serial.printf("session key=");
-	Serial.println(util::bin2hex(session_key.data(), session_key.size()).c_str());
-	std::array<std::byte, 128> buffer;
+	Serial.println(util::bin2hex(session_key).c_str());
 	bool prompt = true;
 	while (true) {
 		if (prompt) {
@@ -108,10 +109,10 @@ setup() {
 		Serial.println(line.c_str());
 		size_t len;
 		if (util::hex2bin(line, buffer, len)) {
-			Serial.printf("decoding %u bytes\n", len);
+			Serial.printf("decoding %zu bytes\n", len);
 			auto rc = transport.decode(buffer.data(), len, as_peripheral ? cr_p : cr_c);
 			if (rc == result_t::success) {
-				Serial.printf("decoded(%u) ", transport.data_size());
+				Serial.printf("decoded(%zu) ", transport.data_size());
 				Serial.println(util::bin2hex(transport.data(), transport.data_size()).c_str());
 			} else if (!rc.has_value()) {
 				Serial.print(">>");

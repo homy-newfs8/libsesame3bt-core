@@ -55,11 +55,11 @@ class Handler {
 	result_t handle_history(const std::byte* in, size_t in_len) {
 		return std::visit([in, in_len](auto& v) { return v.handle_history(in, in_len); }, handler);
 	}
-	size_t get_cmd_tag_size(size_t tag_len) const {
+	uint8_t get_cmd_tag_size(uint8_t tag_len) const {
 		return std::visit([tag_len](auto& v) { return v.get_cmd_tag_size(tag_len); }, handler);
 	}
 
-	static constexpr size_t MAX_HISTORY_TAG_SIZE = std::max(OS2Handler::MAX_HISTORY_TAG_SIZE, OS3Handler::MAX_HISTORY_TAG_SIZE);
+	static constexpr uint8_t MAX_HISTORY_TAG_SIZE = std::max(OS2Handler::MAX_HISTORY_TAG_SIZE, OS3Handler::MAX_HISTORY_TAG_SIZE);
 
  private:
 	std::variant<OS3Handler, OS2Handler> handler;

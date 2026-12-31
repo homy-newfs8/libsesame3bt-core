@@ -40,9 +40,8 @@ OS2Handler::set_keys(std::string_view pk_str, std::string_view secret_str) {
 result_t
 OS2Handler::set_keys(const std::array<std::byte, Sesame::PK_SIZE>& public_key,
                      const std::array<std::byte, Sesame::SECRET_SIZE>& secret_key) {
-	if (!ecc.convert_binary_to_pk(public_key, sesame_pk)) {
-		return result_t::crypt_failure;
-	}
+	std::copy(std::cbegin(public_key), std::cend(public_key), std::begin(sesame_pk));
+
 	std::copy(std::cbegin(secret_key), std::cend(secret_key), std::begin(sesame_secret));
 	client->_is_key_set = true;
 
@@ -61,7 +60,7 @@ OS2Handler::send_command(Sesame::op_code_t op_code,
 result_t
 OS2Handler::handle_publish_initial(const std::byte* in, size_t in_len) {
 	if (in_len < sizeof(Sesame::publish_initial_t)) {
-		DEBUG_PRINTF("%u: short response initial data\n", in_len);
+		DEBUG_PRINTF("%zu: short response initial data\n", in_len);
 		return result_t::invalid_packet;
 	}
 	crypt.reset_session_key();
@@ -88,7 +87,6 @@ OS2Handler::handle_publish_initial(const std::byte* in, size_t in_len) {
 	std::copy(tag_response.cbegin(), tag_response.cbegin() + AUTH_TAG_TRUNCATED_SIZE,
 	          std::copy(local_tok.cbegin(), local_tok.cend(),
 	                    std::copy(bpk.begin(), bpk.end(), std::copy(sesame_ki.cbegin(), sesame_ki.cend(), resp.begin()))));
-
 	if (auto rc = send_command(Sesame::op_code_t::sync, Sesame::item_code_t::login, resp.data(), resp.size(), false);
 	    rc != result_t::success) {
 		return rc;
@@ -126,7 +124,7 @@ result_t
 OS2Handler::handle_history(const std::byte* in, size_t in_len) {
 	History history{};
 	if (in_len < 2) {
-		DEBUG_PRINTLN("%u: Unexpected size of history response, ignored", in_len);
+		DEBUG_PRINTLN("%zu: Unexpected size of history response, ignored", in_len);
 		return result_t::invalid_packet;
 	}
 	history.result = static_cast<Sesame::result_code_t>(in[1]);
@@ -156,7 +154,7 @@ OS2Handler::handle_history(const std::byte* in, size_t in_len) {
 		}
 		tag_len = std::min<uint8_t>(tag_len, get_max_history_tag_size());
 		auto tag_str = util::cleanup_tail_utf8({tag_data + 1, tag_len});
-		history.tag_len = tag_str.length();
+		history.tag_len = static_cast<uint8_t>(tag_str.length());
 		*std::copy(std::begin(tag_str), std::end(tag_str), history.tag) = 0;
 	} else {
 		history.tag_len = 0;
@@ -180,7 +178,7 @@ OS2Handler::update_sesame_status(const Sesame::mecha_status_t& mecha_status) {
 result_t
 OS2Handler::handle_publish_mecha_setting(const std::byte* in, size_t in_len) {
 	if (in_len < sizeof(Sesame::publish_mecha_setting_t)) {
-		DEBUG_PRINTF("%u: Unexpected size of mecha setting, ignored\n", in_len);
+		DEBUG_PRINTF("%zu: Unexpected size of mecha setting, ignored\n", in_len);
 		return result_t::invalid_packet;
 	}
 	auto msg = reinterpret_cast<const Sesame::publish_mecha_setting_t*>(in);
@@ -243,11 +241,7 @@ OS2Handler::create_key_pair(std::array<std::byte, Sesame::PK_SIZE>& bin_pk) {
 
 bool
 OS2Handler::ecdh(std::array<std::byte, Ecc::SK_SIZE>& out) {
-	api_wrapper<mbedtls_mpi> shared_secret(mbedtls_mpi_init, mbedtls_mpi_free);
-	if (!ecc.ecdh(sesame_pk, shared_secret)) {
-		return false;
-	}
-	if (!ecc.convert_sk_to_binary(shared_secret, out)) {
+	if (!ecc.ecdh(sesame_pk, out)) {
 		return false;
 	}
 	return true;
